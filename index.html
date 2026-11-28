@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Employee of the Year · Ceria Metalindo Prima</title>
+<meta property="og:title" content="Employee of the Year · Ceria Metalindo Prima">
+<meta property="og:description" content="Voting Employee of the Year karyawan Furnace. Masukkan ID Card, pilih rekan terbaik, dan dapatkan token doorprize!">
+<meta property="og:type" content="website">
 <style>
 :root{--bg1:#f6e7a6;--bg2:#bcd9ee;--bg3:#fbb9b2;--card:#fff;--tx:#111;--mu:#5b6770;--ac:#d90429;--acs:#fde1e5;--bd:#e6e6e6;--gr:#1b7f3b}
 [data-t=dark]{--bg1:#2f2a10;--bg2:#10222f;--bg3:#3a161b;--card:#1a1d21;--tx:#f2f2f2;--mu:#9aa6af;--ac:#ff4d6d;--acs:#3a1a22;--bd:#2d3238}
@@ -96,6 +99,13 @@ input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
 .n1{background:linear-gradient(135deg,#ffd54a,#e0a100)}.n2{background:linear-gradient(135deg,#c5ccd3,#8d98a3)}.n3{background:linear-gradient(135deg,#e39a5c,#b0662a)}
 .cb ul{left:44px}
 @media(max-width:560px){.hd{flex-wrap:wrap}.chip{order:9;flex:1 0 100%;text-align:center}}
+.pz{background:linear-gradient(135deg,#d6336c,#c2410c)}
+[data-t=dark] .hl{background:rgba(255,199,44,.18);color:#ffd45e}
+[data-t=dark] .pz{background:linear-gradient(135deg,#a3213f,#9a4a08)}
+[data-t=dark] .per{background:linear-gradient(135deg,#ffc72c26,#ff4d6d26);color:#ffe9a8}
+.dw{margin:6px 0 8px}.dsc{white-space:pre-line;font-size:13px;line-height:1.55;color:var(--mu);max-height:4.4em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
+.dsc.open{max-height:none;-webkit-mask-image:none;mask-image:none}
+.rm{border:0;background:none;color:var(--ac);font:700 13px system-ui;cursor:pointer;padding:6px 0}
 </style>
 </head>
 <body>
@@ -111,6 +121,13 @@ input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
   </div>
 
   <div class="card v on" id="v-load"><p class="mu">Menghubungkan ke database…</p></div>
+
+  <div class="card v sabar" id="v-closed">
+    <span class="e">⏳</span><span class="e">🗓️</span><span class="e">😴</span>
+    <h2>Di luar periode voting</h2>
+    <p class="mu" id="clmsg"></p>
+    <div class="per">Tunggu sampai periode pengisian: <b id="clper"></b></div>
+  </div>
 
   <div class="card v" id="v-intro">
     <span class="tag">Selamat Datang 👋</span>
@@ -180,7 +197,7 @@ const meta=(c,k)=>{const m=META[parseInt(c)||k+1]||['','🏅',0];return{id:m[0],
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS=window.localStorage;
-let inds=[],per="",cats=[],cands=[],me=null,picks=[],step=0,cur='v-load',prev='v-id',D=null;
+let inds=[],descs=[],ps="open",per="",cats=[],cands=[],me=null,picks=[],step=0,cur='v-load',prev='v-id',D=null;
 const dev=(()=>{let d=LS.getItem('bey_dev');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);LS.setItem('bey_dev',d)}return d})();
 const get=q=>fetch(API+'?'+new URLSearchParams(q)).then(r=>r.json());
 const post=b=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
@@ -202,10 +219,10 @@ function token(name,t){$('#tn').textContent=name;$('#tk').textContent=t;show('v-
 
 async function init(){
   try{
-    const d=await get({action:'init'});cats=d.cats;cands=d.cands;inds=d.inds||[];per=d.start&&d.end?d.start+' – '+d.end:'';setPer();
+    const d=await get({action:'init'});cats=d.cats;cands=d.cands;inds=d.inds||[];descs=d.descs||[];ps=d.ps||'open';per=d.start&&d.end?d.start+' – '+d.end:'';setPer();
     const s=saved();
     if(s){const r=await get({action:'voter',id:s.id,dev});if(r.ok&&r.voted){LS.setItem('bey_vote',JSON.stringify({id:s.id,name:r.name,token:r.token}));return token(r.name,r.token)}LS.removeItem('bey_vote')}
-    show('v-intro');
+    show(ps==='open'?'v-intro':'v-closed');
   }catch(e){const s=saved();if(s)token(s.name,s.token);else{show('v-intro');toast('Gagal terhubung ke server. Coba muat ulang halaman.')}}
 }
 
@@ -253,7 +270,7 @@ function renderStep(){
   if(step<n){
     const m=meta(cats[step],step);
     f.innerHTML=`<span class="tag">Kategori ${step+1} dari ${n}</span>
-    <div class="chd" style="--gc:${m.gc}"><span class="ic">${m.ic}</span><div><h2>${esc(cats[step])}</h2><i>${esc(m.id)}</i><br><span class="gb">${esc(m.gn)}</span></div></div>${ind(step,m.gc)}
+    <div class="chd" style="--gc:${m.gc}"><span class="ic">${m.ic}</span><div><h2>${esc(cats[step])}</h2><i>${esc(m.id)}</i><br><span class="gb">${esc(m.gn)}</span></div></div>${ind(step,m.gc)}${dsc(step,m.gc)}
     <p class="mu">Pilih 3 karyawan Non Staff Furnace. Ketik untuk mencari nama. Angka 1–3 = urutan prioritas Anda.</p><div id="cbs"></div>`;
     [0,1,2].forEach(i=>$('#cbs').append(combo(step,i)));
   }else{
@@ -370,7 +387,9 @@ $('#smute').onclick=()=>{mute=!mute;$('#smute').textContent=mute?'🔇':'🔊'};
 document.addEventListener('keydown',e=>{if(!$('#show').classList.contains('on'))return;if(e.key==='Escape')closeShow();if(['ArrowRight',' ','Enter'].includes(e.key)){e.preventDefault();$('#snext').click()}});
 
 const ind=(k,gc)=>{const L=(inds[k]||'').split(/,\s*/).map(x=>x.replace(/\.$/,'').trim()).filter(Boolean);return L.length?`<div class="ind" style="--gc:${gc}"><span>Contoh indikator:</span>${L.map(x=>`<b>${esc(x)}</b>`).join('')}</div>`:''};
-function setPer(){$('#chip').textContent=per?'🗓️ '+per:'';$('#per1').textContent=per;$('#per').style.display=per?'':'none'}
+const dsc=(k,gc)=>{const t=(descs[k]||'').trim();return t?`<div class="dw"><div class="dsc">${esc(t)}</div><button class="rm" onclick="tg(this)">Baca selengkapnya ▾</button></div>`:''};
+function tg(b){const d=b.previousElementSibling;d.classList.toggle('open');b.textContent=d.classList.contains('open')?'Sembunyikan ▴':'Baca selengkapnya ▾'}
+function setPer(){$('#clper').textContent=per;$('#clmsg').textContent=ps==='after'?'Voting sudah ditutup. Terima kasih atas partisipasinya!':'Voting belum dibuka. Mohon tunggu sampai tanggal mulai ya.';$('#chip').textContent=per?'🗓️ '+per:'';$('#per1').textContent=per;$('#per').style.display=per?'':'none'}
 $('#agree').onchange=e=>$('#bint').disabled=!e.target.checked;
 $('#bint').onclick=()=>{show('v-id');scrollTo({top:0,behavior:'smooth'})};
 init();
