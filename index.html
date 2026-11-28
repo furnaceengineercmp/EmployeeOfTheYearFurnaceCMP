@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Best Employee of the Year · Ceria Metalindo Prima</title>
+<style>
+:root{--bg1:#f6e7a6;--bg2:#bcd9ee;--bg3:#fbb9b2;--card:#fff;--tx:#111;--mu:#5b6770;--ac:#d90429;--acs:#fde1e5;--bd:#e6e6e6;--gr:#1b7f3b}
+[data-t=dark]{--bg1:#2f2a10;--bg2:#10222f;--bg3:#3a161b;--card:#1a1d21;--tx:#f2f2f2;--mu:#9aa6af;--ac:#ff4d6d;--acs:#3a1a22;--bd:#2d3238}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,'Segoe UI',Roboto,sans-serif;color:var(--tx);min-height:100vh;background:radial-gradient(circle at 8% 15%,var(--bg1),transparent 55%),radial-gradient(circle at 45% 105%,var(--bg2),transparent 55%),radial-gradient(circle at 100% 60%,var(--bg3),transparent 50%),var(--card);background-attachment:fixed;transition:.3s}
+.stripe{height:10px;background:repeating-linear-gradient(135deg,#111 0 18px,#ffc72c 18px 36px)}
+.w{max-width:820px;margin:0 auto;padding:16px}
+.quote{background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--bd);border-left:5px solid var(--gr);border-radius:14px;padding:12px 16px;font-style:italic;font-size:14px;display:flex;gap:10px;align-items:center}
+.pill{background:var(--gr);color:#fff;font:700 10px system-ui;letter-spacing:.1em;padding:3px 9px;border-radius:99px;font-style:normal}
+.hd{display:flex;align-items:center;gap:12px;margin:14px 0}
+.hd h1{margin:0;font-size:22px;line-height:1.1}.hd small{color:var(--mu);letter-spacing:.12em;font-size:11px}
+.sp{flex:1}
+.ib{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;height:42px;padding:0 14px;cursor:pointer;font:600 14px system-ui;transition:.2s}
+.ib:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0002}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:24px;box-shadow:0 10px 40px #0001;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.v{display:none}.v.on{display:block}
+h2{margin:6px 0 4px;font-size:22px}.mu{color:var(--mu);font-size:14px}.tag{display:inline-block;background:var(--acs);color:var(--ac);font:700 12px system-ui;padding:4px 10px;border-radius:99px}
+input{width:100%;height:50px;border:1.5px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);padding:0 16px;font-size:16px;outline:none;transition:.2s}
+input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
+.btn{width:100%;height:52px;margin-top:14px;border:0;border-radius:14px;background:var(--ac);color:#fff;font:700 16px system-ui;cursor:pointer;transition:.2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 20px #d9042955}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.g{background:transparent;color:var(--tx);border:1.5px solid var(--bd)}
+.row{display:flex;gap:10px}.row .btn{margin-top:18px}.row .g{flex:.5}
+.who{margin-top:16px;padding:16px;border-radius:16px;background:var(--acs);animation:in .3s}.who b{font-size:19px}
+.note{font-size:12px;color:var(--mu);margin-top:8px}
+.pbar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin-bottom:16px}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc72c,var(--ac));transition:.4s}
+.cb{position:relative;margin-top:14px}.cb label{font:600 12px system-ui;color:var(--mu);display:block;margin-bottom:5px}
+.cb.ok input{border-color:var(--gr);background:color-mix(in srgb,var(--gr) 8%,var(--card))}
+.cb ul{display:none;position:absolute;z-index:9;left:0;right:0;top:100%;margin:4px 0 0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--bd);border-radius:14px;max-height:240px;overflow:auto;box-shadow:0 12px 30px #0003}
+.cb li{padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}.cb li:hover{background:var(--acs)}.cb li small{color:var(--mu);font-size:11px}.cb li.no{color:var(--mu);cursor:default}
+.rv{padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px}.rv b{display:block;font-size:13px;color:var(--ac)}
+.tk{text-align:center}.tk .num{font:800 72px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--ac);margin:16px 0;animation:pop .7s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.res{margin-top:14px;padding:16px;border:1px solid var(--bd);border-radius:16px}.res h3{margin:0 0 10px;font-size:15px}
+.r{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}.r span:first-child{width:170px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .b{flex:1;height:10px;background:var(--bd);border-radius:9px;overflow:hidden}.r .b i{display:block;height:100%;background:linear-gradient(90deg,#ffc72c,var(--ac));border-radius:9px;transition:1s}
+.r:first-of-type span:first-child{font-weight:700}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#111;color:#fff;padding:12px 20px;border-radius:12px;transition:.3s;font-size:14px;z-index:99;max-width:90%}#toast.on{transform:translate(-50%,0)}
+.ft{text-align:center;color:var(--mu);font-size:12px;margin:20px 0}
+@media(max-width:560px){.r span:first-child{width:110px}.tk .num{font-size:56px}}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="w">
+  <div class="quote"><span class="pill">FURNACE</span>Karyawan terbaik lahir dari keselamatan yang konsisten, disiplin terhadap SOP, dan kerja sama tim.</div>
+  <div class="hd">
+    <svg width="46" height="46" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ffe600"/><path d="M24 24V2a22 22 0 0 1 22 22z" fill="#d90429"/><path d="M20 14l18 10-18 10z" fill="#111"/></svg>
+    <div><h1>Ceria Metalindo Prima</h1><small>BEST EMPLOYEE OF THE YEAR</small></div>
+    <div class="sp"></div>
+    <button class="ib" id="bres" title="Hasil nominasi">📊 Hasil</button>
+    <button class="ib" id="bth" title="Tema">🌙</button>
+  </div>
+
+  <div class="card v on" id="v-load"><p class="mu">Menghubungkan ke database…</p></div>
+
+  <div class="card v" id="v-id">
+    <span class="tag">Voting Karyawan Furnace</span>
+    <h2>Pilih Best Employee of the Year</h2>
+    <p class="mu">Masukkan ID Card Anda untuk memulai. Nama Anda akan terbaca otomatis.</p>
+    <input id="idin" inputmode="numeric" placeholder="ID Card (contoh: 20688)" autocomplete="off">
+    <button class="btn" id="bid">Cek ID Card</button>
+    <div id="who"></div>
+  </div>
+
+  <div class="card v" id="v-form">
+    <div class="pbar"><i id="pb"></i></div>
+    <div id="fbody"></div>
+    <div class="row"><button class="btn g" id="bback">← Kembali</button><button class="btn" id="bnext">Lanjut →</button></div>
+  </div>
+
+  <div class="card tk v" id="v-token">
+    <span class="tag">Terima kasih, <span id="tn"></span>!</span>
+    <h2>Suara Anda sudah tercatat 🎉</h2>
+    <p class="mu">Nomor token doorprize Anda:</p>
+    <div class="num" id="tk">0000</div>
+    <p class="mu">Simpan / screenshot nomor ini. Token akan diundi sebagai doorprize.<br>Setiap ID Card hanya dapat memilih satu kali.</p>
+  </div>
+
+  <div class="card v" id="v-res">
+    <div class="row" style="align-items:center"><div><span class="tag">Hasil Nominasi</span></div><div class="sp"></div><button class="ib" id="bclose">✕ Tutup</button></div>
+    <div id="rbody"></div>
+  </div>
+
+  <div class="ft">Ceria Metalindo Prima · Process Plant Department</div>
+</div>
+<div id="toast"></div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbz3rmz5Fq_RTotQX2LM_D6-JNMSywD5Y4qEPhZVA9Nvw8f83ztFiqhQOoQckwt9HyLm/exec';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS=window.localStorage;
+let cats=[],cands=[],me=null,picks=[],step=0,cur='v-load',prev='v-id';
+const dev=(()=>{let d=LS.getItem('bey_dev');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);LS.setItem('bey_dev',d)}return d})();
+const get=q=>fetch(API+'?'+new URLSearchParams(q)).then(r=>r.json());
+const post=b=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
+const saved=()=>{try{return JSON.parse(LS.getItem('bey_vote')||'null')}catch(e){return null}};
+function show(v){document.querySelectorAll('.v').forEach(x=>x.classList.remove('on'));$('#'+v).classList.add('on');cur=v}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3500)}
+
+/* tema */
+function theme(t){document.documentElement.dataset.t=t;$('#bth').textContent=t==='dark'?'☀️':'🌙';LS.setItem('bey_t',t)}
+theme(LS.getItem('bey_t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('#bth').onclick=()=>theme(document.documentElement.dataset.t==='dark'?'light':'dark');
+
+/* token */
+function token(name,t){$('#tn').textContent=name;$('#tk').textContent=t;show('v-token')}
+
+/* init */
+async function init(){
+  try{
+    const d=await get({action:'init'});cats=d.cats;cands=d.cands;
+    const s=saved();
+    if(s){const r=await get({action:'voter',id:s.id,dev});if(r.ok&&r.voted){LS.setItem('bey_vote',JSON.stringify({id:s.id,name:r.name,token:r.token}));return token(r.name,r.token)}LS.removeItem('bey_vote')}
+    show('v-id');
+  }catch(e){
+    const s=saved();
+    if(s)token(s.name,s.token);else{show('v-id');toast('Gagal terhubung ke server. Coba muat ulang halaman.')}
+  }
+}
+
+/* cek ID */
+async function checkId(){
+  const id=$('#idin').value.trim();if(!id)return toast('Masukkan ID Card Anda.');
+  const b=$('#bid');b.disabled=true;b.textContent='Memeriksa…';$('#who').innerHTML='';
+  try{
+    const r=await get({action:'voter',id,dev});
+    if(!r.ok)toast(r.msg);
+    else if(r.voted){LS.setItem('bey_vote',JSON.stringify({id,name:r.name,token:r.token}));token(r.name,r.token)}
+    else{
+      me={id,name:r.name,pos:r.pos};
+      $('#who').innerHTML=`<div class="who"><span class="mu">Selamat datang,</span><br><b>${esc(r.name)}</b><div class="mu">${esc(r.pos)} · ID ${esc(id)}</div></div>
+      <div class="note">⚠️ Pastikan ID dan nama ini adalah nama Anda. Pemilihan hanya dapat dilakukan satu kali.</div>
+      <button class="btn" id="bgo">Mulai Memilih →</button>`;
+      $('#bgo').onclick=()=>{picks=cats.map(()=>['','','']);step=0;renderStep();show('v-form')};
+    }
+  }catch(e){toast('Gagal terhubung ke server.')}
+  b.disabled=false;b.textContent='Cek ID Card';
+}
+$('#bid').onclick=checkId;
+$('#idin').onkeydown=e=>{if(e.key==='Enter')checkId()};
+$('#idin').oninput=()=>{$('#who').innerHTML='';me=null};
+
+/* combobox: bisa diketik, hanya nama di database */
+function combo(c,idx){
+  const w=document.createElement('div');w.className='cb';
+  w.innerHTML=`<label>Pilihan ${idx+1}</label><input placeholder="Ketik atau pilih nama…" autocomplete="off"><ul></ul>`;
+  const i=w.querySelector('input'),u=w.querySelector('ul');
+  i.value=picks[c][idx];if(i.value)w.classList.add('ok');
+  const taken=()=>picks[c].filter((x,k)=>k!==idx&&x);
+  const list=()=>{const q=i.value.trim().toLowerCase(),t=taken();return cands.filter(x=>x.id!==me.id&&!t.includes(x.name)&&x.name.toLowerCase().includes(q))};
+  const render=()=>{const l=list().slice(0,60);u.innerHTML=l.map(x=>`<li data-n="${esc(x.name)}">${esc(x.name)}<small>${esc(x.pos)}</small></li>`).join('')||'<li class="no">Nama tidak ditemukan</li>';u.style.display='block'};
+  const set=n=>{i.value=n;picks[c][idx]=n;u.style.display='none';w.classList.add('ok');upd()};
+  i.oninput=()=>{picks[c][idx]='';w.classList.remove('ok');render();upd()};
+  i.onfocus=render;
+  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const f=u.querySelector('li[data-n]');if(f)set(f.dataset.n)}};
+  i.onblur=()=>{u.style.display='none';if(!picks[c][idx]){const m=list().find(x=>x.name.toLowerCase()===i.value.trim().toLowerCase());if(m)set(m.name);else i.value=''}};
+  u.onpointerdown=e=>{const li=e.target.closest('li[data-n]');if(li){e.preventDefault();set(li.dataset.n)}};
+  return w;
+}
+
+/* stepper */
+function renderStep(){
+  const n=cats.length,f=$('#fbody');
+  $('#pb').style.width=(step/n*100)+'%';
+  if(step<n){
+    f.innerHTML=`<span class="tag">Kategori ${step+1} dari ${n}</span><h2>${esc(cats[step])}</h2><p class="mu">Pilih 3 karyawan Non Staff Furnace. Ketik untuk mencari nama.</p><div id="cbs"></div>`;
+    [0,1,2].forEach(i=>$('#cbs').append(combo(step,i)));
+  }else{
+    f.innerHTML=`<span class="tag">Tinjau Pilihan</span><h2>Periksa sebelum mengirim</h2><p class="mu">Setelah dikirim, pilihan tidak dapat diubah.</p>`+cats.map((c,k)=>`<div class="rv"><b>${esc(c)}</b>${picks[k].map(esc).join(' · ')}</div>`).join('');
+  }
+  upd();scrollTo({top:0,behavior:'smooth'});
+}
+function upd(){
+  const n=cats.length;
+  $('#bnext').disabled=step<n&&!picks[step].every(Boolean);
+  $('#bnext').textContent=step<n?'Lanjut →':'✔ Kirim Pilihan';
+  $('#bback').disabled=step===0;
+}
+$('#bback').onclick=()=>{if(step>0){step--;renderStep()}};
+$('#bnext').onclick=async()=>{
+  if(step<cats.length){step++;return renderStep()}
+  const b=$('#bnext');b.disabled=true;b.textContent='Mengirim…';
+  try{
+    const r=await post({action:'submit',id:me.id,dev,picks});
+    if(r.ok||r.voted){LS.setItem('bey_vote',JSON.stringify({id:me.id,name:r.name||me.name,token:r.token}));token(r.name||me.name,r.token)}
+    else{toast(r.msg||'Gagal mengirim.');upd()}
+  }catch(e){toast('Gagal terhubung ke server. Coba lagi.');upd()}
+};
+
+/* hasil nominasi (buka jika B1="iya" atau dengan password B2) */
+async function openRes(pass){
+  if(cur!=='v-res')prev=cur;show('v-res');
+  const b=$('#rbody');if(!pass)b.innerHTML='<p class="mu">Memuat…</p>';
+  try{
+    const r=await post({action:'results',pass:pass||''});
+    if(!r.ok){
+      b.innerHTML=`<h2>🔒 Hasil belum dibuka</h2><p class="mu">Masukkan password untuk melihat hasil nominasi.</p><input id="pw" type="password" placeholder="Password"><button class="btn" id="bpw">Buka Hasil</button>`;
+      $('#bpw').onclick=()=>openRes($('#pw').value.trim());
+      $('#pw').onkeydown=e=>{if(e.key==='Enter')openRes($('#pw').value.trim())};
+      if(pass)toast(r.msg||'Password salah.');return;
+    }
+    b.innerHTML=`<h2>Hasil Sementara Nominasi</h2><p class="mu">Total pemilih: <b>${r.voters}</b> orang · tiap nama dihitung 1 suara per pilihan.</p>`+
+      r.cats.map((c,k)=>{const L=r.res[k],mx=L.length?L[0].c:1;
+        return `<div class="res"><h3>${esc(c)}</h3>${L.slice(0,5).map((x,j)=>`<div class="r"><span>${['🥇','🥈','🥉','4.','5.'][j]} ${esc(x.n)}</span><div class="b"><i style="width:0" data-w="${x.c/mx*100}"></i></div><span>${x.c}</span></div>`).join('')||'<span class="mu">Belum ada suara</span>'}</div>`}).join('');
+    setTimeout(()=>b.querySelectorAll('i[data-w]').forEach(e=>e.style.width=e.dataset.w+'%'),60);
+  }catch(e){b.innerHTML='<p class="mu">Gagal terhubung ke server.</p>'}
+}
+$('#bres').onclick=()=>openRes('');
+$('#bclose').onclick=()=>show(prev==='v-res'?'v-id':prev);
+
+init();
+</script>
+</body>
+</html>
