@@ -106,6 +106,10 @@ input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
 .dw{margin:6px 0 8px}.dsc{white-space:pre-line;font-size:13px;line-height:1.55;color:var(--mu);max-height:4.4em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
 .dsc.open{max-height:none;-webkit-mask-image:none;mask-image:none}
 .rm{border:0;background:none;color:var(--ac);font:700 13px system-ui;cursor:pointer;padding:6px 0}
+.warn{margin-top:14px;padding:14px 16px;border-radius:16px;border:2px solid #d90429;background:#d9042914;color:#d90429;font-weight:800;font-size:14px;line-height:1.6}
+[data-t=dark] .warn{color:#ff7b8f;border-color:#ff4d6d;background:#ff4d6d1f}
+.r.nvr{opacity:.6}
+#cor{position:absolute;z-index:4;right:12px;bottom:92px;max-width:min(300px,60vw);text-align:right;font-size:11px;line-height:1.4;color:#ffd0d8;opacity:.85}
 </style>
 </head>
 <body>
@@ -133,6 +137,7 @@ input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
     <span class="tag">Selamat Datang 👋</span>
     <h2>Employee of the Year · Furnace</h2>
     <div class="per" id="per">🗓️ Periode voting: <b id="per1"></b></div>
+    <div class="warn">⚠️ Semua Karyawan Furnace wajib berpartisipasi dalam pengisian voting. Apabila nama Karyawan terpilih dalam pemenang (baik juara umum/Grand Winners ataupun tiap kategori), namun nama pemenang belum melakukan voting, maka hak juaranya hilang dan otomatis dialihkan ke pemenang setelahnya.</div>
     <div class="sec"><h3>🎯 Latar Belakang</h3><p>Employee of the Year adalah bentuk <b class="hl">apresiasi</b> bagi rekan-rekan terbaik di tim Furnace. Penilaian datang langsung dari Anda, rekan yang bekerja bersama setiap hari, agar hasilnya <b class="hl">adil, jujur, dan membanggakan</b>. Ada <b class="hl">12 kategori</b> penilaian, mulai dari keselamatan, disiplin, kualitas kerja, kerja sama, hingga integritas.</p></div>
     <div class="sec"><h3>📝 Cara Memilih</h3><ol>
       <li>Masukkan <b>ID Card</b> Anda. Nama Anda akan terbaca otomatis, pastikan itu benar nama Anda.</li>
@@ -184,7 +189,7 @@ input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
   <div class="ft">Ceria Metalindo Prima · Process Plant Department<b>Created By Process Engineer Furnace</b></div>
 </div>
 
-<div id="show"><canvas id="cv"></canvas><div class="sbar"><button id="smute">🔊</button><button id="sx">✕</button></div><div id="stage"></div><button id="snext">Mulai ▶</button></div>
+<div id="show"><canvas id="cv"></canvas><div id="cor"></div><div class="sbar"><button id="smute">🔊</button><button id="sx">✕</button></div><div id="stage"></div><button id="snext">Mulai ▶</button></div>
 <div id="toast"></div>
 
 <script>
@@ -320,10 +325,10 @@ function menu(){
   <button class="btn g" id="bfl">🔐 Data Lengkap Tiap Kategori</button>`;
   $('#bsl').onclick=startShow;$('#bfl').onclick=()=>D.full?showFull():fullAsk();
 }
-function bars(L,gc,n){const mx=L.length?L[0].c:1;return L.slice(0,n).map((x,j)=>`<div class="r"><span class="n">${medal[j]||j+1+'.'} ${esc(x.n)}</span><div class="b"><i style="width:0" data-w="${x.c/mx*100}"></i></div><span class="cp">${x.c}<small>SUARA</small></span></div>`).join('')||'<span class="mu">Belum ada suara</span>'}
+function bars(L,gc,n){const mx=L.length?L[0].c:1;return L.slice(0,n).map((x,j)=>`<div class="r${x.v===false?' nvr':''}"><span class="n">${medal[j]||j+1+'.'} ${x.v===false?'⚠️ ':''}${esc(x.n)}</span><div class="b"><i style="width:0" data-w="${x.c/mx*100}"></i></div><span class="cp">${x.c}<small>SUARA</small></span></div>`).join('')||'<span class="mu">Belum ada suara</span>'}
 function showFull(){
   const b=$('#rbody'),gs=GR.map(g=>`<span style="--gc:${g[1]}">${g[0]}</span>`).join('');
-  b.innerHTML=`<button class="btn g" id="bmn" style="margin:10px 0 0">← Menu</button><h2>Hasil Sementara Nominasi</h2><p class="mu">Total pemilih: <b>${D.voters}</b> · tiap nama = 1 suara per pilihan. Warna sama = kategori sejenis.</p><div class="leg">${gs}</div>
+  b.innerHTML=`<button class="btn g" id="bmn" style="margin:10px 0 0">← Menu</button><h2>Hasil Sementara Nominasi</h2><p class="mu">Total pemilih: <b>${D.voters}</b> · tiap nama = 1 suara per pilihan. Warna sama = kategori sejenis.<br>⚠️ = belum melakukan voting, hak juara dialihkan ke peringkat berikutnya.</p><div class="leg">${gs}</div>
   <div class="res" style="--gc:#ffc72c"><h3>🏆 Peringkat Keseluruhan</h3><span class="id">Nama yang paling sering dipilih di semua kategori</span>${bars(D.ofull,'',10)}</div>`+
   D.cats.map((c,k)=>{const m=meta(c,k);return `<div class="res" style="--gc:${m.gc}"><h3>${m.ic} ${esc(c)}</h3><span class="id">${esc(m.id)}</span>${bars(D.full[k],m.gc,5)}</div>`}).join('');
   $('#bmn').onclick=menu;
@@ -361,10 +366,11 @@ function startShow(){
   if(D.otop.length)ST.push({t:'onom'},{t:'o',r:3},{t:'o',r:2},{t:'o',r:1});
   ST.push({t:'end'});si=0;$('#show').classList.add('on');document.body.style.overflow='hidden';music(true);draw();
 }
-function closeShow(){tm.forEach(clearTimeout);tm=[];music(false);$('#show').classList.remove('on');document.body.style.overflow=''}
+function closeShow(){tm.forEach(clearTimeout);tm=[];$('#cor').innerHTML='';music(false);$('#show').classList.remove('on');document.body.style.overflow=''}
 function cards(L){return [...L].sort((a,b)=>a.n.localeCompare(b.n)).map((x,i)=>{T(S.pop,300+i*700);return `<div class="nm" style="--d:${.3+i*.7}s">👤 ${esc(x.n)}</div>`}).join('')}
+const note=sk=>{if(sk&&sk.length)$('#cor').innerHTML=`<div style="animation:pop .6s both">⚠️ Pemenang seharusnya: <b>${sk.map(esc).join(', ')}</b> (belum mengisi voting), hak juara dialihkan.</div>`};
 function draw(){
-  tm.forEach(clearTimeout);tm=[];
+  tm.forEach(clearTimeout);tm=[];$('#cor').innerHTML='';
   const s=ST[si],h=$('#stage'),dl=(d,x)=>`<div style="animation:pop .8s ${d}s both">${x}</div>`;let html='';
   $('#snext').textContent=si===0?'Mulai ▶':si===ST.length-1?'Selesai ✓':'Lanjut ▶';
   if(s.t==='intro'){html=`<div class="trophy">🏆</div><div class="big gold">Employee<br>of the Year</div><div class="lbl">PENGUMUMAN NOMINASI · FURNACE</div>`;S.tada();party(120)}
@@ -372,10 +378,10 @@ function draw(){
     const m=meta(D.cats[s.k],s.k),L=D.top[s.k];
     const head=`<div class="sic">${m.ic}</div><div class="sct">${esc(D.cats[s.k])}</div><div class="sid">${esc(m.id)}</div>`;
     if(s.t==='nom')html=head+`<div class="lbl" style="margin-bottom:8px">3 NAMA NOMINASI TERBANYAK</div>`+cards(L);
-    else{const d=1.8;S.drum(d);T(()=>{S.tada();party(150)},d*1000);html=head+dl(d,`<div class="trophy" style="font-size:min(22vw,110px)">🏆</div><div class="lbl">PEMENANG KATEGORI</div><div class="big gold">${esc(L[0].n)}</div><div class="cnt">${L[0].c} suara</div><div style="margin-top:10px;opacity:.7;font-size:13px">${L.slice(1).map(x=>esc(x.n)).join(' · ')}</div>`)}
+    else{const d=1.8;S.drum(d);T(()=>{S.tada();party(150);note(L[0].sk)},d*1000);html=head+dl(d,`<div class="trophy" style="font-size:min(22vw,110px)">🏆</div><div class="lbl">PEMENANG KATEGORI</div><div class="big gold">${esc(L[0].n)}</div><div class="cnt">${L[0].c} suara</div><div style="margin-top:10px;opacity:.7;font-size:13px">${L.slice(1).map(x=>esc(x.n)).join(' · ')}</div>`)}
   }else if(s.t==='onom'){html=`<div class="sic">🌟</div><div class="sct">Karyawan Terfavorit Keseluruhan</div><div class="sid">3 nama yang paling sering dipilih di seluruh kategori</div>`+cards(D.otop)}
   else if(s.t==='o'){
-    const d=s.r===1?2.8:1.6;S.drum(d);T(()=>{S.tada();party(s.r===1?240:110)},d*1000);
+    const d=s.r===1?2.8:1.6;S.drum(d);T(()=>{S.tada();party(s.r===1?240:110);note((D.otop[s.r-1]||{}).sk)},d*1000);
     const sl=r=>{const x=D.otop[r-1],on=r>=s.r;return `<div class="rv${r}${on&&r===s.r?' pp':''}"${r===s.r?` style="animation-delay:${d}s"`:''}><span class="pn">${on?medal[r-1]:'❓'}</span>${on&&x?esc(x.n)+`<small>${x.c} suara</small>`:on?'–':'???'}</div>`};
     html=`<div class="trophy" style="font-size:min(20vw,100px)">🏆</div><div class="sct">${['','GRAND WINNER 1','GRAND WINNER 2','GRAND WINNER 3'][s.r]}</div><div class="pod">${sl(2)}${sl(1)}${sl(3)}</div>`;
   }else{html=`<div class="trophy">🎉</div><div class="big gold">Selamat kepada<br>para pemenang!</div><div class="lbl">TERIMA KASIH ATAS PARTISIPASI ANDA</div>`;S.tada();party(200)}
