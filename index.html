@@ -120,6 +120,10 @@ input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
 .lres{width:min(94vw,560px);margin:12px auto;padding:14px;border-radius:16px;background:#00000050;text-align:left;font-size:14px;line-height:1.7}
 .lres b{color:#ffc72c;display:block;margin-top:6px}.pl{display:inline-block;margin:3px 4px 3px 0;padding:3px 12px;border-radius:99px;background:#ffffff22;font:800 17px ui-monospace,Consolas,monospace}.pl small{font:500 11px system-ui;opacity:.8;margin-left:6px}
 .lrow{display:flex;flex-wrap:wrap;justify-content:center;margin-top:10px}.lck{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;margin:4px 0;cursor:pointer}.lck input{width:20px;height:20px;padding:0;margin:0}
+.lpb{margin-top:18px;padding:16px;border-radius:16px;background:var(--acs);text-align:center;font-size:14px;line-height:1.7;animation:in .4s}.lpb h3{margin:0 0 6px}.lpb b{display:block;margin-top:8px;color:var(--ac);font-size:13px}
+.pl2{display:inline-block;margin:3px;padding:4px 14px;border-radius:99px;font:800 18px ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--bd)}
+.pl2.me{background:linear-gradient(135deg,#ffc72c,#ff4d6d);color:#111;border:0;animation:pop .6s both}
+.lpw{margin-top:16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#ffc72c,#ff4d6d);color:#111;font-weight:800;animation:pop .8s both}
 </style>
 </head>
 <body>
@@ -189,6 +193,7 @@ input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
     <p class="mu">Nomor token doorprize Anda:</p>
     <div class="num" id="tk">0000</div>
     <p class="mu">Simpan / screenshot nomor ini. Token akan diundi sebagai doorprize.<br>Setiap ID Card hanya dapat memilih satu kali.</p>
+    <div id="lotpub"></div>
   </div>
 
   <div class="card v" id="v-res">
@@ -230,7 +235,7 @@ function theme(t){document.documentElement.dataset.t=t;$('#bth').textContent=t==
 theme(LS.getItem('bey_t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('#bth').onclick=()=>theme(document.documentElement.dataset.t==='dark'?'light':'dark');
 
-function token(name,t){$('#tn').textContent=name;$('#tk').textContent=t;show('v-token')}
+function token(name,t){$('#tn').textContent=name;$('#tk').textContent=t;show('v-token');lotPublic()}
 
 async function init(){
   try{
@@ -416,11 +421,10 @@ async function lotStart(pass){
   let r;try{r=await post({action:'tokens',pass})}catch(e){return toast('Gagal terhubung ke server.')}
   if(!r.ok)return toast(r.msg||'Password salah.');
   PW=pass;const u={};LOT.list=r.list.filter(x=>!u[x.t]&&(u[x.t]=1));
-  let sv=[];try{sv=JSON.parse(LS.getItem('bey_lot')||'[]')}catch(e){}
-  LOT.draws=sv.map(d=>d.filter(t=>u[t])).filter(d=>d.length);LOT.nm=false;LOT.show=false;LOT.busy=0;
+  LOT.draws=(r.draws||[]).map(d=>d.map(x=>x.t).filter(t=>u[t])).filter(d=>d.length);LOT.pub=!!r.pub;LOT.nm=false;LOT.busy=0;
   $('#show').classList.add('on','lot');document.body.style.overflow='hidden';music(false);lotRender();
 }
-const lotSave=()=>LS.setItem('bey_lot',JSON.stringify(LOT.draws));
+async function lotSave(){try{const r=await post({action:'lotsave',pass:PW,draws:LOT.draws});if(!r.ok)toast('Gagal simpan ke server: '+(r.msg||''))}catch(e){toast('Gagal menyimpan hasil ke server.')}}
 const lotPool=()=>{const d=new Set(LOT.draws.flat());return LOT.list.filter(x=>!d.has(x.t))};
 const lotName=t=>(LOT.list.find(x=>x.t===t)||{}).n||'';
 function lotRender(){
@@ -438,23 +442,39 @@ function lotInfo(){const el=$('#lst');if(el)el.textContent=`TOTAL ${LOT.list.len
 function lotN(d){const i=$('#lotn');i.value=Math.max(1,Math.min(lotPool().length||1,(parseInt(i.value)||1)+d))}
 function lotDraw(redo){
   if(LOT.busy)return;let n=Math.max(1,parseInt($('#lotn').value)||1);
-  if(redo){if(!LOT.draws.length)return toast('Belum ada undian untuk diulang.');n=LOT.draws.pop().length;lotSave()}
+  if(redo){if(!LOT.draws.length)return toast('Belum ada undian untuk diulang.');n=LOT.draws.pop().length}
   const a=lotPool();if(!a.length){lotInfo();lotRes();return toast('Semua token sudah keluar.')}
   if(n>a.length){n=a.length;toast('Sisa token hanya '+n)}
   const pk=[];for(let i=0;i<n;i++){const j=i+rnd(a.length-i);[a[i],a[j]]=[a[j],a[i]];pk.push(a[i].t)}
-  LOT.draws.push(pk);LOT.n=n;lotSave();$('#lotn').value=n;lotAnim(pk);
+  LOT.draws.push(pk);LOT.n=n;$('#lotn').value=n;lotAnim(pk);
 }
 function lotAnim(pk){
   LOT.busy=1;const c=$('#lcards');c.innerHTML=pk.map(()=>'<div class="tkc spin">0000</div>').join('');const el=[...c.children],t0=1.3,st=Math.min(.7,5/pk.length);
   S.drum(t0);clearInterval(lotIv);lotIv=setInterval(()=>el.forEach(e=>{if(!e.classList.contains('lock'))e.textContent=String(1000+rnd(9000))}),70);
   pk.forEach((t,i)=>T(()=>{el[i].textContent=t;el[i].className='tkc lock';S.pop()},(t0+i*st)*1000));
-  T(()=>{clearInterval(lotIv);S.tada();party(150);LOT.busy=0;lotInfo();lotRes()},(t0+pk.length*st+.3)*1000);
+  T(()=>{clearInterval(lotIv);S.tada();party(150);LOT.busy=0;lotInfo();lotRes();lotSave()},(t0+pk.length*st+.3)*1000);
 }
-function lotTog(){LOT.show=!LOT.show;lotRes()}
+async function lotTog(){
+  const v=!LOT.pub;let r;try{r=await post({action:'lotpub',pass:PW,pub:v})}catch(e){return toast('Gagal terhubung ke server.')}
+  if(!r.ok)return toast(r.msg||'Gagal.');LOT.pub=v;lotRes();toast(v?'Hasil sekarang tampil untuk semua voter 🌐':'Hasil disembunyikan dari voter 🔒');
+}
 function lotRes(){
-  const b=$('#lres');if(!b)return;$('#lshow').textContent=LOT.show?'🙈 Sembunyikan Hasil':'👁️ Tampilkan Hasil';
-  if(!LOT.show){b.innerHTML='';return}
-  b.innerHTML=LOT.draws.length?`<div class="lres">${LOT.draws.map((d,i)=>`<b>Undian ke-${i+1}</b>${d.map(t=>`<span class="pl">${t}${LOT.nm?`<small>${esc(lotName(t))}</small>`:''}</span>`).join('')}`).join('')}</div>`:'<div class="lres" style="text-align:center">🙏 Hasil belum ada. Perbanyak berdoa supaya beruntung mendapat doorprize!</div>';
+  const b=$('#lres');if(!b)return;$('#lshow').textContent=LOT.pub?'🌐 Hasil TAMPIL ke Semua Voter':'🔒 Hasil DISEMBUNYIKAN dari Voter';
+  b.innerHTML=`<div class="lres" style="margin-bottom:0;font-size:12px;opacity:.85;text-align:center">${LOT.pub?'Voter melihat hasil ini di bawah nomor token mereka (hanya melihat, tidak bisa mengubah). Klik tombol di atas untuk menyembunyikan.':'Voter belum bisa melihat hasil undian. Klik tombol di atas untuk menampilkannya ke semua voter.'}</div>`+
+  (LOT.draws.length?`<div class="lres">${LOT.draws.map((d,i)=>`<b>Undian ke-${i+1}</b>${d.map(t=>`<span class="pl">${t}${LOT.nm?`<small>${esc(lotName(t))}</small>`:''}</span>`).join('')}`).join('')}</div>`:'<div class="lres" style="text-align:center">Belum ada hasil undian.</div>');
+}
+let lpIv;
+function lotPublic(){
+  clearInterval(lpIv);
+  const f=async()=>{try{renderPub(await get({action:'lot'}))}catch(e){}};
+  f();lpIv=setInterval(()=>{if(cur==='v-token'&&!document.hidden)f()},30000);
+}
+function renderPub(r){
+  const b=$('#lotpub');if(!b)return;const mine=$('#tk').textContent.trim();
+  if(!r.pub){b.innerHTML='<div class="lpb" style="opacity:.8">🎁 Hasil undian doorprize akan diumumkan di sini.</div>';return}
+  if(!r.draws.length){b.innerHTML='<div class="lpb">🙏 Hasil belum ada.<br>Perbanyak berdoa supaya beruntung mendapat doorprize!</div>';return}
+  const win=r.draws.flat().includes(mine);
+  b.innerHTML=(win?`<div class="lpw">🎉🏆 SELAMAT! Token Anda (${esc(mine)}) memenangkan doorprize! 🏆🎉</div>`:'')+`<div class="lpb"><h3>🎁 Hasil Undian Doorprize</h3>${r.draws.map((d,i)=>`<b>Undian ke-${i+1}</b><div>${d.map(t=>`<span class="pl2${t===mine?' me':''}">${esc(t)}</span>`).join('')}</div>`).join('')}</div>`;
 }
 function lotText(){
   return '🎁 *HASIL UNDIAN DOORPRIZE*\nEmployee of the Year · Furnace CMP\n'+LOT.draws.map((d,i)=>`\n*Undian ke-${i+1}*\n`+d.map(t=>'🎫 '+t+(LOT.nm?' - '+lotName(t):'')).join('\n')).join('\n')+'\n\nSelamat kepada para pemilik token! 🎉';
