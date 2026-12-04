@@ -110,6 +110,16 @@ input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
 [data-t=dark] .warn{color:#ff7b8f;border-color:#ff4d6d;background:#ff4d6d1f}
 .r.nvr{opacity:.6}
 #cor{position:absolute;z-index:4;right:12px;bottom:92px;max-width:min(300px,60vw);text-align:right;font-size:11px;line-height:1.4;color:#ffd0d8;opacity:.85}
+#show.lot #snext{display:none}#show.lot #stage{justify-content:flex-start;padding:56px 14px 40px}
+.lb{height:50px;padding:0 20px;border-radius:14px;border:0;font:800 15px system-ui;cursor:pointer;margin:5px;transition:.2s;color:#fff;background:#ffffff26}.lb:hover{transform:translateY(-2px)}
+.lb.p{background:linear-gradient(135deg,#ffc72c,#ff4d6d);color:#111;font-size:18px;height:58px;padding:0 34px;box-shadow:0 0 30px #ffc72c77}.lb.d{background:#d90429}
+.lbx{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0}.lbx input{width:90px;height:50px;text-align:center;font-size:20px;font-weight:800;padding:0}
+.tkc{display:inline-block;margin:6px;padding:14px 16px;min-width:130px;border-radius:18px;background:linear-gradient(135deg,#ffffff26,#ffffff0d);border:2px solid #ffffff55;font:900 min(9vw,44px) ui-monospace,Consolas,monospace;letter-spacing:.08em}
+.tkc.spin{color:#ffd45e;animation:jit .12s infinite}@keyframes jit{50%{transform:translateY(-3px) rotate(-1deg)}}
+.tkc.lock{border-color:#ffc72c;box-shadow:0 0 30px #ffc72c88;animation:pop .6s both}
+.lres{width:min(94vw,560px);margin:12px auto;padding:14px;border-radius:16px;background:#00000050;text-align:left;font-size:14px;line-height:1.7}
+.lres b{color:#ffc72c;display:block;margin-top:6px}.pl{display:inline-block;margin:3px 4px 3px 0;padding:3px 12px;border-radius:99px;background:#ffffff22;font:800 17px ui-monospace,Consolas,monospace}.pl small{font:500 11px system-ui;opacity:.8;margin-left:6px}
+.lrow{display:flex;flex-wrap:wrap;justify-content:center;margin-top:10px}.lck{display:flex;align-items:center;gap:8px;justify-content:center;font-size:13px;margin:4px 0;cursor:pointer}.lck input{width:20px;height:20px;padding:0;margin:0}
 </style>
 </head>
 <body>
@@ -312,7 +322,7 @@ async function openRes(pass,full){
       b.innerHTML=`<div class="sabar"><span class="e">⏳</span><span class="e">🙏</span><span class="e">😅</span><h2>Sabar mi om. Tunggu waktu pengumumannya</h2></div>`+pwBox('Panitia dapat membuka dengan password:');
       bindPw(false);if(pass)toast(r.msg);return;
     }
-    D=r;
+    D=r;if(pass&&r.pw)PW=pass;
     if(full){if(r.pw)return showFull();toast('Password salah.');return fullAsk()}
     menu();
   }catch(e){b.innerHTML='<p class="mu">Gagal terhubung ke server.</p>'}
@@ -322,8 +332,9 @@ function fullAsk(){$('#rbody').innerHTML=`<h2>🔐 Data Lengkap</h2>`+pwBox('Dat
 function menu(){
   $('#rbody').innerHTML=`<h2>Hasil Nominasi 🏆</h2><p class="mu">Total pemilih: <b>${D.voters}</b> orang.</p>
   <button class="btn" id="bsl">🎬 Mulai Pengumuman (Slide Show)</button>
-  <button class="btn g" id="bfl">🔐 Data Lengkap Tiap Kategori</button>`;
-  $('#bsl').onclick=startShow;$('#bfl').onclick=()=>D.full?showFull():fullAsk();
+  <button class="btn g" id="bfl">🔐 Data Lengkap Tiap Kategori</button>
+  <button class="btn g" id="bld">🎁 Undian Doorprize (Token)</button>`;
+  $('#bsl').onclick=startShow;$('#bfl').onclick=()=>D.full?showFull():fullAsk();$('#bld').onclick=lotEnter;
 }
 function bars(L,gc,n){const mx=L.length?L[0].c:1;return L.slice(0,n).map((x,j)=>`<div class="r${x.v===false?' nvr':''}"><span class="n">${medal[j]||j+1+'.'} ${x.v===false?'⚠️ ':''}${esc(x.n)}</span><div class="b"><i style="width:0" data-w="${x.c/mx*100}"></i></div><span class="cp">${x.c}<small>SUARA</small></span></div>`).join('')||'<span class="mu">Belum ada suara</span>'}
 function showFull(){
@@ -366,7 +377,7 @@ function startShow(){
   if(D.otop.length)ST.push({t:'onom'},{t:'o',r:3},{t:'o',r:2},{t:'o',r:1});
   ST.push({t:'end'});si=0;$('#show').classList.add('on');document.body.style.overflow='hidden';music(true);draw();
 }
-function closeShow(){tm.forEach(clearTimeout);tm=[];$('#cor').innerHTML='';music(false);$('#show').classList.remove('on');document.body.style.overflow=''}
+function closeShow(){tm.forEach(clearTimeout);tm=[];clearInterval(lotIv);$('#show').classList.remove('lot');$('#cor').innerHTML='';music(false);$('#show').classList.remove('on');document.body.style.overflow=''}
 function cards(L){return [...L].sort((a,b)=>a.n.localeCompare(b.n)).map((x,i)=>{T(S.pop,300+i*700);return `<div class="nm" style="--d:${.3+i*.7}s">👤 ${esc(x.n)}</div>`}).join('')}
 const note=sk=>{if(sk&&sk.length)$('#cor').innerHTML=`<div style="animation:pop .6s both">⚠️ Pemenang seharusnya: <b>${sk.map(esc).join(', ')}</b> (belum mengisi voting), hak juara dialihkan.</div>`};
 function draw(){
@@ -390,8 +401,102 @@ function draw(){
 $('#snext').onclick=()=>{if(si<ST.length-1){si++;draw()}else closeShow()};
 $('#sx').onclick=closeShow;
 $('#smute').onclick=()=>{mute=!mute;$('#smute').textContent=mute?'🔇':'🔊'};
-document.addEventListener('keydown',e=>{if(!$('#show').classList.contains('on'))return;if(e.key==='Escape')closeShow();if(['ArrowRight',' ','Enter'].includes(e.key)){e.preventDefault();$('#snext').click()}});
+document.addEventListener('keydown',e=>{if(!$('#show').classList.contains('on'))return;if(e.key==='Escape')closeShow();if(['ArrowRight',' ','Enter'].includes(e.key)&&!$('#show').classList.contains('lot')){e.preventDefault();$('#snext').click()}});
 
+
+/* ===== UNDIAN DOORPRIZE (password) ===== */
+let lotIv,PW='',LOT={draws:[],list:[]};
+const rnd=m=>{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]%m};
+function lotAsk(){
+  $('#rbody').innerHTML='<h2>🎁 Undian Doorprize</h2>'+pwBox('Fitur undian hanya untuk panitia. Masukkan password:')+'<button class="btn g" id="bmn">← Kembali</button>';
+  const go=()=>lotStart($('#pw').value.trim());$('#bpw').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};$('#bmn').onclick=menu;
+}
+function lotEnter(){PW?lotStart(PW):lotAsk()}
+async function lotStart(pass){
+  let r;try{r=await post({action:'tokens',pass})}catch(e){return toast('Gagal terhubung ke server.')}
+  if(!r.ok)return toast(r.msg||'Password salah.');
+  PW=pass;const u={};LOT.list=r.list.filter(x=>!u[x.t]&&(u[x.t]=1));
+  let sv=[];try{sv=JSON.parse(LS.getItem('bey_lot')||'[]')}catch(e){}
+  LOT.draws=sv.map(d=>d.filter(t=>u[t])).filter(d=>d.length);LOT.nm=false;LOT.show=false;LOT.busy=0;
+  $('#show').classList.add('on','lot');document.body.style.overflow='hidden';music(false);lotRender();
+}
+const lotSave=()=>LS.setItem('bey_lot',JSON.stringify(LOT.draws));
+const lotPool=()=>{const d=new Set(LOT.draws.flat());return LOT.list.filter(x=>!d.has(x.t))};
+const lotName=t=>(LOT.list.find(x=>x.t===t)||{}).n||'';
+function lotRender(){
+  $('#stage').innerHTML=`<div class="trophy" style="font-size:64px">🎰</div><div class="big gold" style="font-size:min(8vw,34px)">Undian Doorprize</div>
+  <div class="lbl" id="lst"></div>
+  <div class="lbx"><button class="lb" onclick="lotN(-1)">−</button><input id="lotn" type="number" min="1" value="${LOT.n||1}"><button class="lb" onclick="lotN(1)">+</button><span style="font-size:13px">token / undian</span></div>
+  <div><button class="lb p" onclick="lotDraw()">🎰 KOCOK!</button><button class="lb" onclick="lotDraw(true)">🔁 Ulangi Undian Terakhir</button></div>
+  <div id="lcards"></div>
+  <div class="lrow"><button class="lb" id="lshow" onclick="lotTog()"></button><button class="lb" onclick="lotImg()">🖼️ Simpan Gambar</button><button class="lb" onclick="lotCopy()">📋 Salin untuk WA</button></div>
+  <label class="lck"><input type="checkbox" id="lnm" onchange="LOT.nm=this.checked;lotRes()"> Sertakan nama pemilik token (gambar &amp; salin)</label>
+  <div id="lres"></div><div><button class="lb d" onclick="lotRst()">♻️ Reset Undian</button></div><div id="rsb"></div>`;
+  lotInfo();lotRes();
+}
+function lotInfo(){const el=$('#lst');if(el)el.textContent=`TOTAL ${LOT.list.length} TOKEN · SUDAH KELUAR ${LOT.draws.flat().length} · SISA ${lotPool().length}`}
+function lotN(d){const i=$('#lotn');i.value=Math.max(1,Math.min(lotPool().length||1,(parseInt(i.value)||1)+d))}
+function lotDraw(redo){
+  if(LOT.busy)return;let n=Math.max(1,parseInt($('#lotn').value)||1);
+  if(redo){if(!LOT.draws.length)return toast('Belum ada undian untuk diulang.');n=LOT.draws.pop().length;lotSave()}
+  const a=lotPool();if(!a.length){lotInfo();lotRes();return toast('Semua token sudah keluar.')}
+  if(n>a.length){n=a.length;toast('Sisa token hanya '+n)}
+  const pk=[];for(let i=0;i<n;i++){const j=i+rnd(a.length-i);[a[i],a[j]]=[a[j],a[i]];pk.push(a[i].t)}
+  LOT.draws.push(pk);LOT.n=n;lotSave();$('#lotn').value=n;lotAnim(pk);
+}
+function lotAnim(pk){
+  LOT.busy=1;const c=$('#lcards');c.innerHTML=pk.map(()=>'<div class="tkc spin">0000</div>').join('');const el=[...c.children],t0=1.3,st=Math.min(.7,5/pk.length);
+  S.drum(t0);clearInterval(lotIv);lotIv=setInterval(()=>el.forEach(e=>{if(!e.classList.contains('lock'))e.textContent=String(1000+rnd(9000))}),70);
+  pk.forEach((t,i)=>T(()=>{el[i].textContent=t;el[i].className='tkc lock';S.pop()},(t0+i*st)*1000));
+  T(()=>{clearInterval(lotIv);S.tada();party(150);LOT.busy=0;lotInfo();lotRes()},(t0+pk.length*st+.3)*1000);
+}
+function lotTog(){LOT.show=!LOT.show;lotRes()}
+function lotRes(){
+  const b=$('#lres');if(!b)return;$('#lshow').textContent=LOT.show?'🙈 Sembunyikan Hasil':'👁️ Tampilkan Hasil';
+  if(!LOT.show){b.innerHTML='';return}
+  b.innerHTML=LOT.draws.length?`<div class="lres">${LOT.draws.map((d,i)=>`<b>Undian ke-${i+1}</b>${d.map(t=>`<span class="pl">${t}${LOT.nm?`<small>${esc(lotName(t))}</small>`:''}</span>`).join('')}`).join('')}</div>`:'<div class="lres" style="text-align:center">🙏 Hasil belum ada. Perbanyak berdoa supaya beruntung mendapat doorprize!</div>';
+}
+function lotText(){
+  return '🎁 *HASIL UNDIAN DOORPRIZE*\nEmployee of the Year · Furnace CMP\n'+LOT.draws.map((d,i)=>`\n*Undian ke-${i+1}*\n`+d.map(t=>'🎫 '+t+(LOT.nm?' - '+lotName(t):'')).join('\n')).join('\n')+'\n\nSelamat kepada para pemilik token! 🎉';
+}
+function lotCopy(){
+  if(!LOT.draws.length)return toast('Belum ada hasil undian.');const t=lotText();
+  const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('Disalin ✓ tinggal tempel di WA')};
+  navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('Disalin ✓ tinggal tempel di WA'),fb):fb();
+}
+function lotImg(){
+  if(!LOT.draws.length)return toast('Belum ada hasil undian.');
+  const W=1080,cols=4,bw=230,bh=LOT.nm?104:84,g=20;let H=300;LOT.draws.forEach(d=>H+=70+Math.ceil(d.length/cols)*(bh+g)+20);H+=110;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,W,H);
+  gr.addColorStop(0,'#3a1c71');gr.addColorStop(1,'#12062b');x.fillStyle=gr;x.fillRect(0,0,W,H);x.fillStyle='#ffc72c';x.fillRect(0,0,W,16);
+  x.textAlign='center';x.fillStyle='#fff';x.font='800 46px system-ui,sans-serif';x.fillText('🏆 HASIL UNDIAN DOORPRIZE',W/2,110);
+  x.fillStyle='#ffc72c';x.font='700 30px system-ui,sans-serif';x.fillText('Employee of the Year · Furnace CMP',W/2,165);
+  x.fillStyle='#ffffffaa';x.font='24px system-ui,sans-serif';x.fillText('Ceria Metalindo Prima',W/2,205);
+  let y=260;
+  LOT.draws.forEach((d,i)=>{
+    x.fillStyle='#ffc72c';x.font='800 32px system-ui,sans-serif';x.fillText('Undian ke-'+(i+1),W/2,y+30);y+=70;
+    d.forEach((t,k)=>{
+      const row=Math.floor(k/cols),cnt=Math.min(cols,d.length-row*cols),bx=(W-cnt*bw-(cnt-1)*g)/2+(k%cols)*(bw+g),by=y+row*(bh+g);
+      x.fillStyle='#ffffff22';x.strokeStyle='#ffc72c';x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(bx,by,bw,bh,18):x.rect(bx,by,bw,bh);x.fill();x.stroke();
+      x.fillStyle='#fff';x.font='900 44px ui-monospace,Consolas,monospace';x.fillText(t,bx+bw/2,by+(LOT.nm?52:56));
+      if(LOT.nm){x.font='600 19px system-ui,sans-serif';x.fillStyle='#ffd45e';let n=lotName(t);while(n.length>3&&x.measureText(n).width>bw-16)n=n.slice(0,-2);x.fillText(n,bx+bw/2,by+86)}
+    });
+    y+=Math.ceil(d.length/cols)*(bh+g)+20;
+  });
+  x.fillStyle='#fff';x.font='700 30px system-ui,sans-serif';x.fillText('Selamat kepada para pemilik token! 🎉',W/2,H-50);
+  c.toBlob(b=>{const f=new File([b],'undian-doorprize.png',{type:'image/png'});
+    if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='undian-doorprize.png';a.click();toast('Gambar tersimpan 🖼️')}});
+}
+function lotRst(){
+  if(LOT.busy)return;
+  $('#rsb').innerHTML='<div class="lres" style="text-align:center">Reset menghapus semua hasil undian.<br><input id="rpw" type="password" placeholder="Password" style="margin:8px 0"><button class="lb d" onclick="lotRst2()">Konfirmasi Reset</button></div>';
+}
+async function lotRst2(){
+  let r;try{r=await post({action:'tokens',pass:$('#rpw').value.trim()})}catch(e){return toast('Gagal terhubung ke server.')}
+  if(!r.ok)return toast(r.msg||'Password salah.');
+  LOT.draws=[];lotSave();$('#lcards').innerHTML='';$('#rsb').innerHTML='';lotInfo();lotRes();toast('Undian direset ♻️');
+}
 const ind=(k,gc)=>{const L=(inds[k]||'').split(/,\s*/).map(x=>x.replace(/\.$/,'').trim()).filter(Boolean);return L.length?`<div class="ind" style="--gc:${gc}"><span>Contoh indikator:</span>${L.map(x=>`<b>${esc(x)}</b>`).join('')}</div>`:''};
 const dsc=(k,gc)=>{const t=(descs[k]||'').trim();return t?`<div class="dw"><div class="dsc">${esc(t)}</div><button class="rm" onclick="tg(this)">Baca selengkapnya ▾</button></div>`:''};
 function tg(b){const d=b.previousElementSibling;d.classList.toggle('open');b.textContent=d.classList.contains('open')?'Sembunyikan ▴':'Baca selengkapnya ▾'}
