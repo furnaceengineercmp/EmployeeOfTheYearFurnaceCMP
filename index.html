@@ -124,6 +124,11 @@ input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
 .pl2{display:inline-block;margin:3px;padding:4px 14px;border-radius:99px;font:800 18px ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--bd)}
 .pl2.me{background:linear-gradient(135deg,#ffc72c,#ff4d6d);color:#111;border:0;animation:pop .6s both}
 .lpw{margin-top:16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#ffc72c,#ff4d6d);color:#111;font-weight:800;animation:pop .8s both}
+body.shw .w,body.shw .stripe{visibility:hidden}
+#show:before{will-change:transform}
+#show.lot:before{animation-duration:45s}
+#show.lot .trophy{animation:none;filter:none}
+#show.lot .gold{animation:none}
 </style>
 </head>
 <body>
@@ -358,7 +363,8 @@ let ac,mute=false,ST=[],si=0,tm=[],mus;
 const A=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
 const now=()=>A().currentTime,T=(f,ms)=>tm.push(setTimeout(f,ms));
 function osc(ty,f,d,t,v,f2){if(mute)return;const c=A(),o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d)}
-function nz(d,t,ty,f,v,f2){if(mute)return;const c=A(),n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=b;fl.type=ty;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(g);g.connect(c.destination);s.start(t)}
+let NB;const noiseBuf=c=>NB||(NB=(()=>{const n=c.sampleRate*2|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;return b})());
+function nz(d,t,ty,f,v,f2){if(mute)return;const c=A(),s0=0;const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=noiseBuf(c);fl.type=ty;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(g);g.connect(c.destination);s.start(t,Math.random()*(2-d),d)}
 const kick=(t,v=.5)=>osc('sine',150,.25,t,v,40),snare=(t,v=.3)=>{nz(.15,t,'bandpass',1800,v);osc('triangle',200,.1,t,v*.5)},hat=t=>nz(.04,t,'highpass',7000,.05);
 const S={
  pop:()=>{const t=now();nz(.3,t,'bandpass',500,.3,3500);osc('triangle',520,.2,t+.12,.2,1100);kick(t,.4)},
@@ -374,15 +380,21 @@ function music(on){
       if(k%2===0)osc('sawtooth',r*(k%8===6?1.5:1),sp*1.8,mt,.04);
       osc('square',r*2*[1,1.5,1.25,2][(k*3)%4],sp*.9,mt,.02);
       mt+=sp;n++}},100)}
-function boom(n,fx){const c=$('#cv'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let P=[...Array(n)].map(()=>({x:innerWidth*fx,y:innerHeight*.65,vx:(Math.random()-.5)*20,vy:-Math.random()*22-4,r:Math.random()*6+3,c:`hsl(${Math.random()*360},95%,60%)`,a:Math.random()*6}));(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.a+=.2;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});P=P.filter(p=>p.y<c.height+20);if(P.length)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
-const party=n=>{boom(n,.5);setTimeout(()=>boom(n,.2),250);setTimeout(()=>boom(n,.8),500)};
+let PT=[],raf=0;
+function tick(){const c=$('#cv'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  PT.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r*2,p.r)});
+  PT=PT.filter(p=>p.y<c.height+20);if(PT.length)raf=requestAnimationFrame(tick);else{raf=0;x.clearRect(0,0,c.width,c.height)}}
+function boom(n,fx){const c=$('#cv');if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
+  for(let i=0;i<n&&PT.length<500;i++)PT.push({x:innerWidth*fx,y:innerHeight*.65,vx:(Math.random()-.5)*20,vy:-Math.random()*22-4,r:Math.random()*5+3,c:`hsl(${Math.random()*360},95%,60%)`});
+  if(!raf)raf=requestAnimationFrame(tick)}
+const party=n=>{boom(n/2,.5);setTimeout(()=>boom(n/2,.2),250);setTimeout(()=>boom(n/2,.8),500)};
 function startShow(){
   ST=[{t:'intro'}];
   D.cats.forEach((c,k)=>{if(D.top[k].length){ST.push({t:'nom',k},{t:'win',k})}});
   if(D.otop.length)ST.push({t:'onom'},{t:'o',r:3},{t:'o',r:2},{t:'o',r:1});
-  ST.push({t:'end'});si=0;$('#show').classList.add('on');document.body.style.overflow='hidden';music(true);draw();
+  ST.push({t:'end'});si=0;$('#show').classList.add('on');document.body.classList.add('shw');document.body.style.overflow='hidden';music(true);draw();
 }
-function closeShow(){tm.forEach(clearTimeout);tm=[];clearInterval(lotIv);$('#show').classList.remove('lot');$('#cor').innerHTML='';music(false);$('#show').classList.remove('on');document.body.style.overflow=''}
+function closeShow(){tm.forEach(clearTimeout);tm=[];clearInterval(lotIv);$('#show').classList.remove('lot');$('#cor').innerHTML='';music(false);$('#show').classList.remove('on');document.body.classList.remove('shw');PT=[];cancelAnimationFrame(raf);raf=0;document.body.style.overflow=''}
 function cards(L){return [...L].sort((a,b)=>a.n.localeCompare(b.n)).map((x,i)=>{T(S.pop,300+i*700);return `<div class="nm" style="--d:${.3+i*.7}s">👤 ${esc(x.n)}</div>`}).join('')}
 const note=sk=>{if(sk&&sk.length)$('#cor').innerHTML=`<div style="animation:pop .6s both">⚠️ Pemenang seharusnya: <b>${sk.map(esc).join(', ')}</b> (belum mengisi voting), hak juara dialihkan.</div>`};
 function draw(){
@@ -422,7 +434,7 @@ async function lotStart(pass){
   if(!r.ok)return toast(r.msg||'Password salah.');
   PW=pass;const u={};LOT.list=r.list.filter(x=>!u[x.t]&&(u[x.t]=1));
   LOT.draws=(r.draws||[]).map(d=>d.map(x=>x.t).filter(t=>u[t])).filter(d=>d.length);LOT.pub=!!r.pub;LOT.nm=false;LOT.busy=0;
-  $('#show').classList.add('on','lot');document.body.style.overflow='hidden';music(false);lotRender();
+  $('#show').classList.add('on','lot');document.body.classList.add('shw');document.body.style.overflow='hidden';music(false);lotRender();
 }
 async function lotSave(){try{const r=await post({action:'lotsave',pass:PW,draws:LOT.draws});if(!r.ok)toast('Gagal simpan ke server: '+(r.msg||''))}catch(e){toast('Gagal menyimpan hasil ke server.')}}
 const lotPool=()=>{const d=new Set(LOT.draws.flat());return LOT.list.filter(x=>!d.has(x.t))};
