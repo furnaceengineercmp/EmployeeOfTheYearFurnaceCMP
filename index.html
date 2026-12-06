@@ -129,6 +129,7 @@ body.shw .w,body.shw .stripe{visibility:hidden}
 #show.lot:before{animation-duration:45s}
 #show.lot .trophy{animation:none;filter:none}
 #show.lot .gold{animation:none}
+.iw{position:relative;flex:1}.iw input{padding-right:38px}.cr{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mu);font-size:14px}
 </style>
 </head>
 <body>
@@ -222,7 +223,7 @@ const meta=(c,k)=>{const m=META[parseInt(c)||k+1]||['','🏅',0];return{id:m[0],
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS=window.localStorage;
-let inds=[],descs=[],ps="open",per="",cats=[],cands=[],me=null,picks=[],step=0,cur='v-load',prev='v-id',D=null;
+let ord=[],inds=[],descs=[],ps="open",per="",cats=[],cands=[],me=null,picks=[],step=0,cur='v-load',prev='v-id',D=null;
 const dev=(()=>{let d=LS.getItem('bey_dev');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);LS.setItem('bey_dev',d)}return d})();
 const get=q=>fetch(API+'?'+new URLSearchParams(q)).then(r=>r.json());
 const post=b=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
@@ -263,7 +264,7 @@ async function checkId(){
       $('#who').innerHTML=`<div class="who"><span class="mu">Selamat datang,</span><br><b>${esc(r.name)}</b><div class="mu">${esc(r.pos)} · ID ${esc(id)}</div></div>
       <div class="note">⚠️ Pastikan ID dan nama ini adalah nama Anda. Pemilihan hanya dapat dilakukan satu kali.</div>
       <button class="btn" id="bgo">Mulai Memilih →</button>`;
-      $('#bgo').onclick=()=>{picks=cats.map(()=>['','','']);step=0;renderStep();show('v-form')};
+      $('#bgo').onclick=()=>{picks=cats.map(()=>['','','']);ord=cats.map(()=>shuf(cands));step=0;renderStep();show('v-form')};
     }
   }catch(e){toast('Gagal terhubung ke server.')}
   b.disabled=false;b.textContent='Cek ID Card';
@@ -272,16 +273,18 @@ $('#bid').onclick=checkId;
 $('#idin').onkeydown=e=>{if(e.key==='Enter')checkId()};
 $('#idin').oninput=()=>{$('#who').innerHTML='';me=null};
 
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function combo(c,idx){
   const w=document.createElement('div');w.className='cb';
-  w.innerHTML=`<div class="rw"><span class="nb n${idx+1}">${idx+1}</span><input placeholder="Ketik atau pilih nama…" autocomplete="off"></div><ul></ul>`;
+  w.innerHTML=`<div class="rw"><span class="nb n${idx+1}">${idx+1}</span><div class="iw"><input placeholder="Ketik atau pilih dari daftar…" autocomplete="off"><span class="cr">▾</span></div></div><ul></ul>`;
   const i=w.querySelector('input'),u=w.querySelector('ul');
   i.value=picks[c][idx];if(i.value)w.classList.add('ok');
   const taken=()=>picks[c].filter((x,k)=>k!==idx&&x);
-  const list=()=>{const q=i.value.trim().toLowerCase(),t=taken();return cands.filter(x=>x.id!==me.id&&!t.includes(x.name)&&x.name.toLowerCase().includes(q))};
-  const render=()=>{const l=list().slice(0,60);u.innerHTML=l.map(x=>`<li data-n="${esc(x.name)}">${esc(x.name)}<small>${esc(x.pos)}</small></li>`).join('')||'<li class="no">Nama tidak ditemukan</li>';u.style.display='block'};
+  const list=()=>{const q=i.value.trim().toLowerCase(),t=taken();return ord[c].filter(x=>x.id!==me.id&&!t.includes(x.name)&&x.name.toLowerCase().includes(q))};
+  const render=()=>{const l=list().slice(0,200);u.innerHTML=l.map(x=>`<li data-n="${esc(x.name)}">${esc(x.name)}<small>${esc(x.pos)}</small></li>`).join('')||'<li class="no">Nama tidak ditemukan</li>';u.style.display='block'};
   const set=n=>{i.value=n;picks[c][idx]=n;u.style.display='none';w.classList.add('ok');upd()};
   i.oninput=()=>{picks[c][idx]='';w.classList.remove('ok');render();upd()};
+  i.onclick=render;
   i.onfocus=()=>{render();setTimeout(()=>w.scrollIntoView({block:'center',behavior:'smooth'}),300)};
   i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const f=u.querySelector('li[data-n]');if(f)set(f.dataset.n)}};
   i.onblur=()=>{u.style.display='none';if(!picks[c][idx]){const m=list().find(x=>x.name.toLowerCase()===i.value.trim().toLowerCase());if(m)set(m.name);else i.value=''}};
