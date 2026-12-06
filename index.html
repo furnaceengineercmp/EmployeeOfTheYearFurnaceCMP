@@ -280,7 +280,7 @@ function combo(c,idx){
   const i=w.querySelector('input'),u=w.querySelector('ul');
   i.value=picks[c][idx];if(i.value)w.classList.add('ok');
   const taken=()=>picks[c].filter((x,k)=>k!==idx&&x);
-  const list=()=>{const q=i.value.trim().toLowerCase(),t=taken();return ord[c].filter(x=>x.id!==me.id&&!t.includes(x.name)&&x.name.toLowerCase().includes(q))};
+  const list=()=>{const q=i.value.trim().toLowerCase(),t=taken(),r=ord[c].filter(x=>x.id!==me.id&&!t.includes(x.name)&&x.name.toLowerCase().includes(q));return q?r:shuf(r)};
   const render=()=>{const l=list().slice(0,200);u.innerHTML=l.map(x=>`<li data-n="${esc(x.name)}">${esc(x.name)}<small>${esc(x.pos)}</small></li>`).join('')||'<li class="no">Nama tidak ditemukan</li>';u.style.display='block'};
   const set=n=>{i.value=n;picks[c][idx]=n;u.style.display='none';w.classList.add('ok');upd()};
   i.oninput=()=>{picks[c][idx]='';w.classList.remove('ok');render();upd()};
