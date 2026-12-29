@@ -130,6 +130,9 @@ body.shw .w,body.shw .stripe{visibility:hidden}
 #show.lot .trophy{animation:none;filter:none}
 #show.lot .gold{animation:none}
 .iw{position:relative;flex:1}.iw input{padding-right:38px}.cr{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mu);font-size:14px}
+#cor{max-width:min(300px,46vw)}
+#cor2{position:absolute;z-index:4;left:12px;bottom:92px;max-width:min(300px,46vw);text-align:left;font-size:11px;line-height:1.5;color:#ffe9a8;opacity:.92}
+.mc{display:block;width:100%;text-align:left;margin-top:10px;padding:14px 16px;border-radius:16px;border:2px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;font:inherit;line-height:1.5}.mc.on{border-color:var(--ac);background:var(--acs)}.mc span{font-size:13px;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -210,7 +213,7 @@ body.shw .w,body.shw .stripe{visibility:hidden}
   <div class="ft">Ceria Metalindo Prima · Process Plant Department<b>Created By Process Engineer Furnace</b></div>
 </div>
 
-<div id="show"><canvas id="cv"></canvas><div id="cor"></div><div class="sbar"><button id="smute">🔊</button><button id="sx">✕</button></div><div id="stage"></div><button id="snext">Mulai ▶</button></div>
+<div id="show"><canvas id="cv"></canvas><div id="cor"></div><div id="cor2"></div><div class="sbar"><button id="smute">🔊</button><button id="sx">✕</button></div><div id="stage"></div><button id="snext">Mulai ▶</button></div>
 <div id="toast"></div>
 
 <script>
@@ -346,7 +349,8 @@ function menu(){
   $('#rbody').innerHTML=`<h2>Hasil Nominasi 🏆</h2><p class="mu">Total pemilih: <b>${D.voters}</b> orang.</p>
   <button class="btn" id="bsl">🎬 Mulai Pengumuman (Slide Show)</button>
   <button class="btn g" id="bfl">🔐 Data Lengkap Tiap Kategori</button>
-  <button class="btn g" id="bld">🎁 Undian Doorprize (Token)</button>`;
+  <button class="btn g" id="bld">🎁 Undian Doorprize (Token)</button>
+  <button class="btn g" id="bmd">⚙️ Atur Mode Juara (Mode ${D.mode||1} aktif)</button>`;$('#bmd').onclick=modeEnter;
   $('#bsl').onclick=startShow;$('#bfl').onclick=()=>D.full?showFull():fullAsk();$('#bld').onclick=lotEnter;
 }
 function bars(L,gc,n){const mx=L.length?L[0].c:1;return L.slice(0,n).map((x,j)=>`<div class="r${x.v===false?' nvr':''}"><span class="n">${medal[j]||j+1+'.'} ${x.v===false?'⚠️ ':''}${esc(x.n)}</span><div class="b"><i style="width:0" data-w="${x.c/mx*100}"></i></div><span class="cp">${x.c}<small>SUARA</small></span></div>`).join('')||'<span class="mu">Belum ada suara</span>'}
@@ -397,19 +401,20 @@ function startShow(){
   if(D.otop.length)ST.push({t:'onom'},{t:'o',r:3},{t:'o',r:2},{t:'o',r:1});
   ST.push({t:'end'});si=0;$('#show').classList.add('on');document.body.classList.add('shw');document.body.style.overflow='hidden';music(true);draw();
 }
-function closeShow(){tm.forEach(clearTimeout);tm=[];clearInterval(lotIv);$('#show').classList.remove('lot');$('#cor').innerHTML='';music(false);$('#show').classList.remove('on');document.body.classList.remove('shw');PT=[];cancelAnimationFrame(raf);raf=0;document.body.style.overflow=''}
+function closeShow(){tm.forEach(clearTimeout);tm=[];clearInterval(lotIv);$('#show').classList.remove('lot');$('#cor').innerHTML='';$('#cor2').innerHTML='';music(false);$('#show').classList.remove('on');document.body.classList.remove('shw');PT=[];cancelAnimationFrame(raf);raf=0;document.body.style.overflow=''}
 function cards(L){return [...L].sort((a,b)=>a.n.localeCompare(b.n)).map((x,i)=>{T(S.pop,300+i*700);return `<div class="nm" style="--d:${.3+i*.7}s">👤 ${esc(x.n)}</div>`}).join('')}
+const hmn=h=>{if(h&&h.length)$('#cor2').innerHTML=`<div style="animation:pop .6s both">🏅 <b>Honorable Mention</b><br>${h.map(x=>`${esc(x.n)} <span style="opacity:.8">(sudah menjadi ${esc(x.why)})</span>`).join('<br>')}</div>`};
 const note=sk=>{if(sk&&sk.length)$('#cor').innerHTML=`<div style="animation:pop .6s both">⚠️ Pemenang seharusnya: <b>${sk.map(esc).join(', ')}</b> (belum mengisi voting), hak juara dialihkan.</div>`};
 function draw(){
-  tm.forEach(clearTimeout);tm=[];$('#cor').innerHTML='';
+  tm.forEach(clearTimeout);tm=[];$('#cor').innerHTML='';$('#cor2').innerHTML='';
   const s=ST[si],h=$('#stage'),dl=(d,x)=>`<div style="animation:pop .8s ${d}s both">${x}</div>`;let html='';
   $('#snext').textContent=si===0?'Mulai ▶':si===ST.length-1?'Selesai ✓':'Lanjut ▶';
   if(s.t==='intro'){html=`<div class="trophy">🏆</div><div class="big gold">Employee<br>of the Year</div><div class="lbl">PENGUMUMAN NOMINASI · FURNACE</div>`;S.tada();party(120)}
   else if(s.t==='nom'||s.t==='win'){
     const m=meta(D.cats[s.k],s.k),L=D.top[s.k];
     const head=`<div class="sic">${m.ic}</div><div class="sct">${esc(D.cats[s.k])}</div><div class="sid">${esc(m.id)}</div>`;
-    if(s.t==='nom')html=head+`<div class="lbl" style="margin-bottom:8px">3 NAMA NOMINASI TERBANYAK</div>`+cards(L);
-    else{const d=1.8;S.drum(d);T(()=>{S.tada();party(150);note(L[0].sk)},d*1000);html=head+dl(d,`<div class="trophy" style="font-size:min(22vw,110px)">🏆</div><div class="lbl">PEMENANG KATEGORI</div><div class="big gold">${esc(L[0].n)}</div><div class="cnt">${L[0].c} suara</div><div style="margin-top:10px;opacity:.7;font-size:13px">${L.slice(1).map(x=>esc(x.n)).join(' · ')}</div>`)}
+    if(s.t==='nom'){T(()=>hmn(D.hm&&D.hm[s.k]),300+L.length*700+200);html=head+`<div class="lbl" style="margin-bottom:8px">3 NAMA NOMINASI TERBANYAK</div>`+cards(L)}
+    else{const d=1.8;hmn(D.hm&&D.hm[s.k]);S.drum(d);T(()=>{S.tada();party(150);note(L[0].sk)},d*1000);html=head+dl(d,`<div class="trophy" style="font-size:min(22vw,110px)">🏆</div><div class="lbl">PEMENANG KATEGORI</div><div class="big gold">${esc(L[0].n)}</div><div class="cnt">${L[0].c} suara</div><div style="margin-top:10px;opacity:.7;font-size:13px">${L.slice(1).map(x=>esc(x.n)).join(' · ')}</div>`)}
   }else if(s.t==='onom'){html=`<div class="sic">🌟</div><div class="sct">Karyawan Terfavorit Keseluruhan</div><div class="sid">3 nama yang paling sering dipilih di seluruh kategori</div>`+cards(D.otop)}
   else if(s.t==='o'){
     const d=s.r===1?2.8:1.6;S.drum(d);T(()=>{S.tada();party(s.r===1?240:110);note((D.otop[s.r-1]||{}).sk)},d*1000);
@@ -531,6 +536,26 @@ async function lotRst2(){
   let r;try{r=await post({action:'tokens',pass:$('#rpw').value.trim()})}catch(e){return toast('Gagal terhubung ke server.')}
   if(!r.ok)return toast(r.msg||'Password salah.');
   LOT.draws=[];lotSave();$('#lcards').innerHTML='';$('#rsb').innerHTML='';lotInfo();lotRes();toast('Undian direset ♻️');
+}
+
+/* ===== MODE JUARA (password) ===== */
+function modeAsk(){
+  $('#rbody').innerHTML='<h2>⚙️ Mode Juara</h2>'+pwBox('Hanya panitia yang dapat mengubah mode. Masukkan password:')+'<button class="btn g" id="bmn">← Kembali</button>';
+  const go=()=>modeStart($('#pw').value.trim());$('#bpw').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};$('#bmn').onclick=menu;
+}
+function modeEnter(){PW?modeStart(PW):modeAsk()}
+async function modeStart(pass){
+  let r;try{r=await post({action:'setmode',pass})}catch(e){return toast('Gagal terhubung ke server.')}
+  if(!r.ok)return toast(r.msg||'Password salah.');PW=pass;modeView(r.mode);
+}
+const MODES=[['Mode 1 · Klasik','Juara kategori dan Grand Winners dihitung terpisah. Orang yang sama bisa menang di beberapa tempat.'],['Mode 2 · Grand Winners tidak ikut juara kategori','Grand Winner 1–3 tidak bisa jadi juara kategori; posisinya dialihkan ke suara terbanyak berikutnya. Mereka tampil sebagai Honorable Mention di slide show.'],['Mode 3 · Satu orang satu gelar','Seperti Mode 2, ditambah: yang sudah juara di satu kategori tidak bisa juara di kategori lain (dinilai urut kategori 1 sampai 12). Mereka juga tampil sebagai Honorable Mention.']];
+function modeView(m){
+  $('#rbody').innerHTML='<h2>⚙️ Mode Juara</h2><p class="mu">Pilih mode. Slide show pengumuman mengikuti mode yang aktif.</p>'+MODES.map((x,i)=>`<button class="mc${m===i+1?' on':''}" onclick="setMode(${i+1})"><b>${x[0]}</b>${m===i+1?' ✅ Aktif':''}<br><span>${x[1]}</span></button>`).join('')+'<button class="btn g" id="bmn">← Kembali</button>';
+  $('#bmn').onclick=()=>openRes(PW);
+}
+async function setMode(n){
+  let r;try{r=await post({action:'setmode',pass:PW,mode:n})}catch(e){return toast('Gagal terhubung ke server.')}
+  if(!r.ok)return toast(r.msg||'Gagal.');toast('Mode '+n+' aktif');modeView(r.mode);
 }
 const ind=(k,gc)=>{const L=(inds[k]||'').split(/,\s*/).map(x=>x.replace(/\.$/,'').trim()).filter(Boolean);return L.length?`<div class="ind" style="--gc:${gc}"><span>Contoh indikator:</span>${L.map(x=>`<b>${esc(x)}</b>`).join('')}</div>`:''};
 const dsc=(k,gc)=>{const t=(descs[k]||'').trim();return t?`<div class="dw"><div class="dsc">${esc(t)}</div><button class="rm" onclick="tg(this)">Baca selengkapnya ▾</button></div>`:''};
