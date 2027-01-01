@@ -548,10 +548,16 @@ async function modeStart(pass){
   let r;try{r=await post({action:'setmode',pass})}catch(e){return toast('Gagal terhubung ke server.')}
   if(!r.ok)return toast(r.msg||'Password salah.');PW=pass;modeView(r.mode);
 }
-const MODES=[['Mode 1 · Klasik','Juara kategori dan Grand Winners dihitung terpisah. Orang yang sama bisa menang di beberapa tempat.'],['Mode 2 · Grand Winners tidak ikut juara kategori','Grand Winner 1–3 tidak bisa jadi juara kategori; posisinya dialihkan ke suara terbanyak berikutnya. Mereka tampil sebagai Honorable Mention di slide show.'],['Mode 3 · Satu orang satu gelar','Seperti Mode 2, ditambah: yang sudah juara di satu kategori tidak bisa juara di kategori lain (dinilai urut kategori 1 sampai 12). Mereka juga tampil sebagai Honorable Mention.']];
+const MODES=[['Mode 1 · Klasik','Juara kategori dan Grand Winners dihitung terpisah. Orang yang sama bisa menang di beberapa tempat.'],['Mode 2 · Grand Winners tidak ikut juara kategori','Grand Winner 1–3 tidak bisa jadi juara kategori; posisinya dialihkan ke suara terbanyak berikutnya. Mereka tampil sebagai Honorable Mention di slide show.'],['Mode 3 · Satu orang satu gelar','Seperti Mode 2, ditambah: yang sudah juara di satu kategori tidak bisa juara di kategori lain (dinilai urut kategori 1 sampai 12). Mereka juga tampil sebagai Honorable Mention.'],['Mode 4 · Satu gelar, urut dibalik','Seperti Mode 3, tetapi dinilai dari kategori 12 mundur ke 1.'],['Mode 5 · Satu gelar, paling adil','Urutan kategori tidak berpengaruh. Setiap orang mendapat gelar di kategori tempat peringkatnya paling tinggi (jika sama, suara terbanyak). Setelah itu kategori lain menyesuaikan.']];
 function modeView(m){
-  $('#rbody').innerHTML='<h2>⚙️ Mode Juara</h2><p class="mu">Pilih mode. Slide show pengumuman mengikuti mode yang aktif.</p>'+MODES.map((x,i)=>`<button class="mc${m===i+1?' on':''}" onclick="setMode(${i+1})"><b>${x[0]}</b>${m===i+1?' ✅ Aktif':''}<br><span>${x[1]}</span></button>`).join('')+'<button class="btn g" id="bmn">← Kembali</button>';
-  $('#bmn').onclick=()=>openRes(PW);
+  $('#rbody').innerHTML='<h2>⚙️ Mode Juara</h2><p class="mu">Pilih mode. Slide show pengumuman mengikuti mode yang aktif.</p>'+MODES.map((x,i)=>`<button class="mc${m===i+1?' on':''}" onclick="setMode(${i+1})"><b>${x[0]}</b>${m===i+1?' ✅ Aktif':''}<br><span>${x[1]}</span></button>`).join('')+'<button class="btn" id="bsum">📋 Lihat Ringkasan Juara (Mode '+m+')</button><div id="sum"></div><button class="btn g" id="bmn">← Kembali</button>';
+  $('#bmn').onclick=()=>openRes(PW);$('#bsum').onclick=summary;
+}
+async function summary(){
+  const b=$('#sum');b.innerHTML='<p class="mu">Memuat…</p>';
+  let r;try{r=await post({action:'results',pass:PW})}catch(e){b.innerHTML='';return toast('Gagal terhubung ke server.')}
+  if(!r.ok)return toast(r.msg||'Gagal.');D=r;
+  b.innerHTML='<div class="rv"><b>🏆 Grand Winners</b>'+r.otop.map((x,i)=>`${medal[i]} ${esc(x.n)}`).join('<br>')+'</div>'+r.cats.map((c,k)=>{const w=r.top[k][0],h=(r.hm&&r.hm[k])||[];return `<div class="rv"><b>${meta(c,k).ic} ${esc(c)}</b>${w?`${esc(w.n)} (${w.c} suara)`:'Tidak ada pemenang'}${h.length?`<div class="mu" style="font-size:12px">🏅 ${h.map(x=>esc(x.n)).join(', ')}</div>`:''}</div>`}).join('');
 }
 async function setMode(n){
   let r;try{r=await post({action:'setmode',pass:PW,mode:n})}catch(e){return toast('Gagal terhubung ke server.')}
